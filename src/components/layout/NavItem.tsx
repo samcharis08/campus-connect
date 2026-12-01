@@ -25,7 +25,7 @@ export function NavItem({ item, onNavigate }: { item: NavEntry; onNavigate?: () 
       to={item.to}
       onClick={onNavigate}
       className={cn(base, "text-sidebar-foreground hover:bg-muted")}
-      activeOptions={{ exact: true }}
+      activeOptions={{ exact: item.to === "/" }}
       activeProps={{
         className:
           "bg-sidebar-accent font-semibold text-sidebar-accent-foreground hover:bg-sidebar-accent before:absolute before:-left-4 before:top-2 before:bottom-2 before:w-1 before:rounded-r before:bg-brand",

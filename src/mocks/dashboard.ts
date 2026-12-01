@@ -2,7 +2,14 @@
 import type { StudentDashboard } from "@/types/campus";
 
 export const mockStudentDashboard: StudentDashboard = {
-  student: { id: "stu_1", firstName: "Alex", lastName: "Morgan", role: "student" },
+  student: {
+    id: "stu_1",
+    firstName: "Alex",
+    lastName: "Morgan",
+    role: "student",
+    email: "alex.morgan@mountaintop.edu",
+    matricNumber: "MTU/2024/0418",
+  },
   workspace: {
     id: "ws_1",
     universityName: "Mountain Top University",

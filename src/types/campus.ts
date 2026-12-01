@@ -7,6 +7,8 @@ export interface Student {
   firstName: string;
   lastName: string;
   role: "student";
+  email?: string;
+  matricNumber?: string;
 }
 
 export interface Workspace {
@@ -16,20 +18,52 @@ export interface Workspace {
   semester: string;
 }
 
+export interface EventAgendaItem {
+  time: string;
+  title: string;
+  detail?: string;
+  speaker?: string;
+}
+
+export interface OrganizerPreview {
+  name: string;
+  summary: string;
+  membersCount: number;
+  category: string;
+}
+
 export interface CampusEvent {
   id: string;
   title: string;
   tagline?: string;
+  description?: string;
   categories: EventCategory[];
   categoryLabel: string;
   organizer: string;
+  organizerPreview?: OrganizerPreview;
   /** ISO 8601 start / end */
   startsAt: string;
   endsAt: string;
   location: string;
   priceLabel: string;
+  capacity?: number;
+  spotsRemaining?: number;
+  highlights?: string[];
+  agenda?: EventAgendaItem[];
   isRegistered?: boolean;
   isSaved?: boolean;
+}
+
+export interface TicketPass {
+  id: string;
+  eventId: string;
+  ticketCode: string;
+  studentName: string;
+  matricNumber: string;
+  email: string;
+  quantity: number;
+  seatPreference: string;
+  registeredAt: string;
 }
 
 export interface Organization {
@@ -56,4 +90,10 @@ export interface StudentDashboard {
   today: string;
   /** ISO dates (YYYY-MM-DD) that have an event scheduled */
   scheduledDates: string[];
+}
+
+export interface DiscoverEventsData {
+  student: Student;
+  workspace: Workspace;
+  events: CampusEvent[];
 }

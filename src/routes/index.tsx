@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, CalendarDays, Folder, LineChart, Users } from "lucide-react";
 import { AppShell, PageHeader } from "@/components/layout/AppShell";
@@ -9,6 +9,7 @@ import { NextEventCard } from "@/components/campus/NextEventCard";
 import { EventCard } from "@/components/campus/EventCard";
 import { MiniCalendar } from "@/components/campus/MiniCalendar";
 import { OrganizationRow } from "@/components/campus/OrganizationRow";
+import { useDashboardWithCampusState } from "@/context/CampusStateContext";
 import { studentDashboardQuery } from "@/services/dashboard";
 
 export const Route = createFileRoute("/")({
@@ -28,7 +29,9 @@ export const Route = createFileRoute("/")({
 
 function StudentDashboardPage() {
   const { data } = useSuspenseQuery(studentDashboardQuery);
-  const { student, workspace, stats, nextEvent, recommended, organizations } = data;
+  const syncedDashboard = useDashboardWithCampusState();
+  const { student, workspace, nextEvent, recommended, organizations } = data;
+  const { stats } = syncedDashboard;
 
   return (
     <AppShell student={student} workspace={workspace}>
@@ -36,8 +39,10 @@ function StudentDashboardPage() {
         title={`Welcome back, ${student.firstName}`}
         description="Your next campus moment is just around the corner."
         actions={
-          <Button size="lg" className="self-start sm:self-auto">
-            Browse events <ArrowRight />
+          <Button asChild size="lg" className="self-start sm:self-auto">
+            <Link to="/events">
+              Browse events <ArrowRight />
+            </Link>
           </Button>
         }
       />
