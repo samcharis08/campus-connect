@@ -14,15 +14,74 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    router: {
+      // Bundle route components directly with their route modules instead of emitting
+      // virtual `?tsr-split=component` dynamic imports that can fail behind dev proxies.
+      codeSplittingOptions: {
+        defaultBehavior: [],
+      },
+    },
   },
   nitro: {
     preset: "node-server",
   },
   vite: {
+    resolve: {
+      dedupe: [
+        "react",
+        "react-dom",
+        "react-dom/client",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+        "@tanstack/react-query",
+        "@tanstack/query-core",
+        "@tanstack/react-router",
+      ],
+    },
+    optimizeDeps: {
+      include: [
+        "react",
+        "react-dom",
+        "react-dom/client",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+        "@radix-ui/react-accordion",
+        "@radix-ui/react-alert-dialog",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-label",
+        "@radix-ui/react-popover",
+        "@radix-ui/react-slot",
+        "@radix-ui/react-switch",
+        "@tanstack/react-query",
+        "@tanstack/query-core",
+        "@tanstack/react-router",
+        "@tanstack/react-store",
+        "class-variance-authority",
+        "clsx",
+        "lucide-react",
+        "sonner",
+        "tailwind-merge",
+      ],
+    },
     server: {
       host: "0.0.0.0",
       port: 3000,
       allowedHosts: true,
+      warmup: {
+        clientFiles: [
+          "./src/routes/__root.tsx",
+          "./src/routes/index.tsx",
+          "./src/routes/events/index.tsx",
+          "./src/routes/events/$eventId.tsx",
+          "./src/routes/tickets.tsx",
+          "./src/routes/organizations.tsx",
+          "./src/routes/organiser.tsx",
+          "./src/routes/admin.tsx",
+          "./src/routes/settings.tsx",
+          "./src/routes/help.tsx",
+          "./src/routes/saved.tsx",
+        ],
+      },
     },
     preview: {
       host: "0.0.0.0",

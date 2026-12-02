@@ -9,16 +9,23 @@ import { NextEventCard } from "@/components/campus/NextEventCard";
 import { EventCard } from "@/components/campus/EventCard";
 import { MiniCalendar } from "@/components/campus/MiniCalendar";
 import { OrganizationRow } from "@/components/campus/OrganizationRow";
-import { useDashboardWithCampusState } from "@/context/CampusStateContext";
+import { useCampusState, useDashboardWithCampusState } from "@/context/CampusStateContext";
+import { formatShortDate } from "@/lib/format";
 import { studentDashboardQuery } from "@/services/dashboard";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Student dashboard · CampusConnect" },
-      { name: "description", content: "Your upcoming events, calendar and organizations in one place." },
+      {
+        name: "description",
+        content: "Your upcoming events, calendar and organizations in one place.",
+      },
       { property: "og:title", content: "Student dashboard · CampusConnect" },
-      { property: "og:description", content: "Your upcoming events, calendar and organizations in one place." },
+      {
+        property: "og:description",
+        content: "Your upcoming events, calendar and organizations in one place.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -30,8 +37,14 @@ export const Route = createFileRoute("/")({
 function StudentDashboardPage() {
   const { data } = useSuspenseQuery(studentDashboardQuery);
   const syncedDashboard = useDashboardWithCampusState();
-  const { student, workspace, nextEvent, recommended, organizations } = data;
-  const { stats } = syncedDashboard;
+  const { events } = useCampusState();
+  const { workspace, recommended } = data;
+  const { student, stats, nextEvent, organizations } = syncedDashboard;
+
+  const visibleRecommended = recommended.filter((item) => {
+    const live = events.find((ev) => ev.id === item.id);
+    return (live?.moderationStatus ?? "approved") !== "flagged";
+  });
 
   return (
     <AppShell student={student} workspace={workspace}>
@@ -48,17 +61,51 @@ function StudentDashboardPage() {
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Upcoming events" value={stats.upcomingEvents} hint="Your plans, all in one place" icon={CalendarDays} />
-        <StatCard label="Saved events" value={stats.savedEvents} hint="A little inspiration for later" icon={Folder} />
-        <StatCard label="My organizations" value={stats.organizations} hint="Find your kind of community" icon={Users} />
-        <StatCard label="Events attended" value={stats.eventsAttended} hint="Campus moments this semester" icon={LineChart} />
+        <StatCard
+          label="Upcoming events"
+          value={stats.upcomingEvents}
+          hint="Your plans, all in one place"
+          icon={CalendarDays}
+          to="/tickets"
+        />
+        <StatCard
+          label="Saved events"
+          value={stats.savedEvents}
+          hint="A little inspiration for later"
+          icon={Folder}
+          to="/saved"
+        />
+        <StatCard
+          label="My organizations"
+          value={stats.organizations}
+          hint="Find your kind of community"
+          icon={Users}
+          to="/organizations"
+        />
+        <StatCard
+          label="Events attended"
+          value={stats.eventsAttended}
+          hint="Campus moments this semester"
+          icon={LineChart}
+          to="/tickets"
+        />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="min-w-0 space-y-6">
-          <SectionCard title="Your next event" action={<SectionAction>My tickets</SectionAction>}>
+          <SectionCard
+            title="Your next event"
+            action={<SectionAction to="/tickets">My tickets</SectionAction>}
+          >
             {nextEvent ? (
-              <NextEventCard event={nextEvent} whenLabel="Tomorrow" />
+              <NextEventCard
+                event={nextEvent}
+                whenLabel={
+                  nextEvent.startsAt.startsWith("2026-11-28")
+                    ? "Tomorrow"
+                    : formatShortDate(nextEvent.startsAt)
+                }
+              />
             ) : (
               <p className="text-sm text-muted-foreground">No upcoming events yet.</p>
             )}
@@ -66,10 +113,12 @@ function StudentDashboardPage() {
           <SectionCard
             title="Recommended for you"
             description="A few campus moments we think you'll love."
-            action={<SectionAction>Explore all</SectionAction>}
+            action={<SectionAction to="/events">Explore all</SectionAction>}
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {recommended.map((e) => <EventCard key={e.id} event={e} />)}
+              {visibleRecommended.map((e) => (
+                <EventCard key={e.id} event={e} />
+              ))}
             </div>
           </SectionCard>
         </div>
@@ -78,14 +127,32 @@ function StudentDashboardPage() {
           <SectionCard
             title="My organizations"
             action={
-              <span className="rounded-md bg-muted px-2 py-0.5 text-sm text-muted-foreground">
+              <Link
+                to="/organizations"
+                className="rounded-md bg-muted px-2 py-0.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                title="View all organizations"
+              >
                 {String(organizations.length).padStart(2, "0")}
-              </span>
+              </Link>
             }
           >
-            <div className="-mt-2 divide-y">
-              {organizations.map((o) => <OrganizationRow key={o.id} org={o} />)}
-            </div>
+            {organizations.length > 0 ? (
+              <div className="-mt-2 divide-y">
+                {organizations.map((o) => (
+                  <OrganizationRow key={o.id} org={o} />
+                ))}
+              </div>
+            ) : (
+              <div className="py-2 text-sm text-muted-foreground">
+                <p>No joined organizations yet.</p>
+                <Link
+                  to="/organizations"
+                  className="mt-2 inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+                >
+                  Explore organizations <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
+            )}
           </SectionCard>
         </div>
       </div>

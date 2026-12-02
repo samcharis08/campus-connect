@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
@@ -30,15 +30,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCampusState } from "@/context/CampusStateContext";
+import { getAllCampusEventsWithPersisted } from "@/lib/campus-storage";
 import { mockStudentDashboard } from "@/mocks/dashboard";
-import { mockCampusEvents } from "@/mocks/events";
 import { formatShortDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { eventByIdQuery } from "@/services/events";
 
 export const Route = createFileRoute("/events/$eventId")({
   head: ({ params }) => {
-    const matched = mockCampusEvents.find((item) => item.id === params.eventId);
+    const matched = getAllCampusEventsWithPersisted().find((item) => item.id === params.eventId);
     return {
       meta: [
         {
@@ -62,6 +62,9 @@ function EventDetailsPage() {
   const { data: loaderEvent } = useSuspenseQuery(eventByIdQuery(eventId));
   const {
     events,
+    hasHydrated,
+    profile,
+    workspaceMode,
     isEventSaved,
     isEventRegistered,
     getTicketForEvent,
@@ -69,19 +72,51 @@ function EventDetailsPage() {
     registerForEvent,
   } = useCampusState();
 
-  const { student, workspace } = mockStudentDashboard;
+  const { student: baseStudent, workspace } = mockStudentDashboard;
+  const nameParts = profile.fullName.trim().split(/\s+/).filter(Boolean);
+  const student = {
+    ...baseStudent,
+    firstName: nameParts[0] ?? baseStudent.firstName,
+    lastName: nameParts.slice(1).join(" ") || baseStudent.lastName,
+    email: profile.email,
+    role: workspaceMode,
+  };
   const event = events.find((item) => item.id === eventId) ?? loaderEvent;
 
   const [registerOpen, setRegisterOpen] = useState(false);
   const [organizerOpen, setOrganizerOpen] = useState(false);
   const [ticketOpen, setTicketOpen] = useState(false);
 
-  const [studentName, setStudentName] = useState(`${student.firstName} ${student.lastName}`);
-  const [matricNumber, setMatricNumber] = useState(student.matricNumber ?? "MTU/2024/0418");
-  const [email, setEmail] = useState(student.email ?? "alex.morgan@mountaintop.edu");
+  const [studentName, setStudentName] = useState(profile.fullName);
+  const [matricNumber, setMatricNumber] = useState(baseStudent.matricNumber ?? "MTU/2024/0418");
+  const [email, setEmail] = useState(profile.email);
   const [quantity, setQuantity] = useState(1);
   const [seatPreference, setSeatPreference] = useState("General Admission");
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setStudentName(profile.fullName);
+    setEmail(profile.email);
+  }, [profile.fullName, profile.email]);
+
+  if (!event && !hasHydrated) {
+    return (
+      <AppShell student={student} workspace={workspace}>
+        <div className="mb-6">
+          <Link
+            to="/events"
+            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" />
+            Back to events
+          </Link>
+        </div>
+        <section className="rounded-xl border bg-card p-10 text-center shadow-card">
+          <p className="text-sm text-muted-foreground">Loading campus event details...</p>
+        </section>
+      </AppShell>
+    );
+  }
 
   if (!event) {
     return (
@@ -126,6 +161,8 @@ function EventDetailsPage() {
   const relatedEvents = events
     .filter(
       (candidate) =>
+        !candidate.isPast &&
+        candidate.moderationStatus !== "flagged" &&
         candidate.id !== event.id &&
         candidate.categories.some((cat) => event.categories.includes(cat)),
     )
@@ -359,9 +396,11 @@ function EventDetailsPage() {
                   </p>
                 </div>
 
-                <Button size="lg" className="w-full" onClick={() => setTicketOpen(true)}>
-                  <Ticket />
-                  View ticket
+                <Button asChild size="lg" className="w-full">
+                  <Link to="/tickets">
+                    <Ticket />
+                    View ticket
+                  </Link>
                 </Button>
               </div>
             ) : (
@@ -526,7 +565,7 @@ function EventDetailsPage() {
               Campus Ticket Pass
             </DialogTitle>
             <DialogDescription>
-              Saved in your CampusConnect passes. Ready for the /tickets page in the next phase.
+              Saved in your CampusConnect passes. Present your QR code anytime from My Tickets.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 rounded-xl border bg-secondary/60 p-4 text-sm">
@@ -571,7 +610,12 @@ function EventDetailsPage() {
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:justify-between">
+            <Button asChild variant="outline">
+              <Link to="/tickets" onClick={() => setTicketOpen(false)}>
+                Go to My Tickets
+              </Link>
+            </Button>
             <Button onClick={() => setTicketOpen(false)}>Done</Button>
           </DialogFooter>
         </DialogContent>

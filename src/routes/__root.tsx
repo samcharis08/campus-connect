@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CampusStateProvider } from "../context/CampusStateContext";
+import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -36,12 +37,39 @@ function NotFoundComponent() {
   );
 }
 
+const CHUNK_RELOAD_KEY = "cc_dynamic_import_reload_at";
+const CHUNK_RELOAD_COOLDOWN_MS = 10_000;
+
+function isDynamicImportFetchError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  return (
+    message.includes("Failed to fetch dynamically imported module") ||
+    message.includes("Importing a module script failed") ||
+    message.includes("error loading dynamically imported module") ||
+    message.includes("ChunkLoadError")
+  );
+}
+
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
   const router = useRouter();
+  const isModuleFetchError = isDynamicImportFetchError(error);
+
   useEffect(() => {
+    if (isModuleFetchError && typeof window !== "undefined") {
+      try {
+        const lastReload = Number(window.sessionStorage.getItem(CHUNK_RELOAD_KEY) ?? "0");
+        if (Date.now() - lastReload > CHUNK_RELOAD_COOLDOWN_MS) {
+          window.sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+          window.location.reload();
+          return;
+        }
+      } catch {
+        // Fall through to normal error reporting if sessionStorage is unavailable.
+      }
+    }
+    console.error(error);
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
+  }, [error, isModuleFetchError]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -55,6 +83,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
+              if (isModuleFetchError) {
+                window.location.reload();
+                return;
+              }
               router.invalidate();
               reset();
             }}
@@ -83,10 +115,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "CampusConnect" },
-      { name: "description", content: "CampusConnect — discover, join and manage university events." },
+      {
+        name: "description",
+        content: "CampusConnect — discover, join and manage university events.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "CampusConnect" },
-      { property: "og:description", content: "CampusConnect — discover, join and manage university events." },
+      {
+        property: "og:description",
+        content: "CampusConnect — discover, join and manage university events.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -113,9 +151,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var r=localStorage.getItem("campusconnect_state_v1");if(!r)return;var p=JSON.parse(r);if(p&&p.theme==="dark"){document.documentElement.classList.add("dark");}}catch(e){}})();`,
+          }}
+        />
       </head>
       <body>
         {children}
@@ -133,6 +176,7 @@ function RootComponent() {
       <CampusStateProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
+        <Toaster position="bottom-right" />
       </CampusStateProvider>
     </QueryClientProvider>
   );

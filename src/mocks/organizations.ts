@@ -1,0 +1,202 @@
+// Mock data only. Replace by real API responses in src/services — never import this from components.
+import { mockStudentDashboard } from "@/mocks/dashboard";
+import type { CampusOrganization, OrganizationsData } from "@/types/campus";
+
+export const mockCampusOrganizations: CampusOrganization[] = [
+  {
+    id: "org_nacos",
+    name: "NACOS",
+    activity: "Next meetup · Tomorrow",
+    category: "technology",
+    categoryLabel: "Technology",
+    description:
+      "Campus computing chapter focused on software craft, open-source contributions, and technical interview prep.",
+    mission:
+      "Empower computing students through hands-on coding nights, peer code reviews, and collaborative open-source projects across Mountain Top University.",
+    memberCount: 260,
+    isJoined: true,
+    isVerified: true,
+    officerName: "Tunde Adeyemi",
+    officerRole: "Chapter President",
+    email: "nacos@mountaintop.edu",
+    meetingSchedule: "Wednesdays · 6:00 PM",
+    location: "Innovation Center · Studio 1B",
+  },
+  {
+    id: "org_chess",
+    name: "Chess Club",
+    activity: "New volunteer opportunity",
+    category: "academic",
+    categoryLabel: "Academic",
+    description:
+      "Weekly blitz ladders, puzzle breakdowns, and inter-campus strategy tournaments open to beginners and rated players.",
+    mission:
+      "Build a welcoming analytical community where students sharpen strategic thinking, teach local youth workshops, and compete in collegiate leagues.",
+    memberCount: 118,
+    isJoined: true,
+    isVerified: true,
+    officerName: "Clara Osei",
+    officerRole: "Club Captain",
+    email: "chess@mountaintop.edu",
+    meetingSchedule: "Thursdays · 5:30 PM",
+    location: "Student Union · Commons Room 3",
+  },
+  {
+    id: "org_press",
+    name: "Press Committee",
+    activity: "Photo walk · Dec 3",
+    category: "arts",
+    categoryLabel: "Arts & Culture",
+    description:
+      "Student journalists, photographers, and layout editors covering campus culture, research spotlights, and athletics.",
+    mission:
+      "Chronicle student life through thoughtful longform reporting, documentary photography, and a bi-weekly print and digital campus gazette.",
+    memberCount: 94,
+    isJoined: true,
+    isVerified: true,
+    officerName: "Nadia Vance",
+    officerRole: "Managing Editor",
+    email: "press@mountaintop.edu",
+    meetingSchedule: "Tuesdays · 4:30 PM",
+    location: "Arts Pavilion · Media Desk",
+  },
+  {
+    id: "org_css",
+    name: "Computer Science Society",
+    activity: "Tech Summit · Nov 28",
+    category: "technology",
+    categoryLabel: "Technology",
+    description:
+      "Student-run tech community hosting flagship hackathons, engineering talks, and semester-long mentorship cohorts.",
+    mission:
+      "Connect aspiring engineers, designers, and researchers with alumni mentors and real-world product-building opportunities on campus.",
+    memberCount: 340,
+    isJoined: false,
+    isVerified: true,
+    officerName: "Marcus Chen",
+    officerRole: "VP of Events",
+    email: "css@mountaintop.edu",
+    meetingSchedule: "Mondays · 6:00 PM",
+    location: "Innovation Center · Main Atrium",
+  },
+  {
+    id: "org_isa",
+    name: "International Students Association",
+    activity: "Culture on the Quad · Nov 29",
+    category: "arts",
+    categoryLabel: "Arts & Culture",
+    description:
+      "Connecting students from 45+ countries through cultural festivals, shared dinners, language tables, and campus advocacy.",
+    mission:
+      "Celebrate global heritage across campus while helping international and exchange students feel supported from orientation to graduation.",
+    memberCount: 280,
+    isJoined: false,
+    isVerified: true,
+    officerName: "Sofia Al-Mansoor",
+    officerRole: "Cultural Chair",
+    email: "isa@mountaintop.edu",
+    meetingSchedule: "Fridays · 4:00 PM",
+    location: "Central Quad · Global Lounge",
+  },
+  {
+    id: "org_wellness",
+    name: "Student Wellness Collective",
+    activity: "Mindful Monday · Nov 30",
+    category: "wellbeing",
+    categoryLabel: "Wellbeing",
+    description:
+      "Peer-led mindfulness sessions, restorative stretch classes, and calm study lounges designed around the academic calendar.",
+    mission:
+      "Make mental wellbeing and restorative movement accessible, stigma-free, and woven into everyday student routines.",
+    memberCount: 195,
+    isJoined: false,
+    isVerified: true,
+    officerName: "Maya Lin",
+    officerRole: "Wellness Coordinator",
+    email: "wellness@mountaintop.edu",
+    meetingSchedule: "Mondays & Thursdays · 8:00 AM",
+    location: "Wellness Studio · Room 2",
+  },
+  {
+    id: "org_visual_arts",
+    name: "Visual Arts Collective",
+    activity: "Ceramics & Print Night · Dec 12",
+    category: "arts",
+    categoryLabel: "Arts & Culture",
+    description:
+      "Open studio nights for ceramics, risograph zine printing, sketchbook swaps, and student-curated gallery shows.",
+    mission:
+      "Give students of every major open access to studio tools, collaborative printmaking, and creative community outside coursework.",
+    memberCount: 210,
+    isJoined: false,
+    isVerified: false,
+    officerName: "Hannah Brooks",
+    officerRole: "Studio Lead",
+    email: "visualarts@mountaintop.edu",
+    meetingSchedule: "Saturdays · 3:00 PM",
+    location: "Arts Pavilion · Print & Clay Lab",
+  },
+  {
+    id: "org_mountaineering",
+    name: "Mountaineering & Outdoors Club",
+    activity: "Climbing Social · Dec 14",
+    category: "sports",
+    categoryLabel: "Sports",
+    description:
+      "Weekend trail hikes, indoor bouldering socials, and free outdoor gear lending for all experience levels.",
+    mission:
+      "Lower the barrier to outdoor adventure by offering free equipment rentals, certified belay clinics, and inclusive weekend excursions.",
+    memberCount: 245,
+    isJoined: false,
+    isVerified: false,
+    officerName: "Samir Patel",
+    officerRole: "Expedition Lead",
+    email: "outdoors@mountaintop.edu",
+    meetingSchedule: "Mondays · 6:00 PM",
+    location: "Fieldhouse · Climbing Tower",
+  },
+  {
+    id: "org_robotics",
+    name: "Autonomous Systems Club",
+    activity: "Robotics Open Night · Dec 6",
+    category: "technology",
+    categoryLabel: "Technology",
+    description:
+      "Interdisciplinary engineering teams building autonomous rovers, micro-drones, and embedded sensor hardware.",
+    mission:
+      "Provide hands-on hardware prototyping experience across mechanical, electrical, and embedded software disciplines.",
+    memberCount: 120,
+    isJoined: false,
+    isVerified: false,
+    officerName: "Devon Brooks",
+    officerRole: "Systems Director",
+    email: "robotics@mountaintop.edu",
+    meetingSchedule: "Saturdays · 1:00 PM",
+    location: "Engineering Annex · Bay 3",
+  },
+  {
+    id: "org_honors",
+    name: "Honors & Research Council",
+    activity: "Poster Fair · Dec 10",
+    category: "academic",
+    categoryLabel: "Academic",
+    description:
+      "Connecting undergraduates with funded research fellowships, faculty mentors, and interdisciplinary symposiums.",
+    mission:
+      "Demystify undergraduate research so curious students from every discipline can publish, present, and collaborate with faculty.",
+    memberCount: 185,
+    isJoined: false,
+    isVerified: true,
+    officerName: "Priya Nair",
+    officerRole: "Symposium Chair",
+    email: "research@mountaintop.edu",
+    meetingSchedule: "Wednesdays · 2:00 PM",
+    location: "Founders Library · Seminar Room B",
+  },
+];
+
+export const mockOrganizationsData: OrganizationsData = {
+  student: mockStudentDashboard.student,
+  workspace: mockStudentDashboard.workspace,
+  organizations: mockCampusOrganizations,
+};

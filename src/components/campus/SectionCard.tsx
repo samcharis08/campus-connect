@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -27,13 +28,27 @@ export function SectionCard({ title, description, action, className, children }:
 }
 
 /** Small "Label ↗" text action used in section headers. */
-export function SectionAction({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
+export function SectionAction({
+  children,
+  onClick,
+  to,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  to?: "/" | "/events" | "/tickets" | "/organizations" | "/saved" | "/organiser";
+}) {
+  const classes =
+    "inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-foreground hover:text-brand";
+  if (to) {
+    return (
+      <Link to={to} className={classes}>
+        {children}
+        <ArrowUpRight className="size-4" />
+      </Link>
+    );
+  }
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-foreground hover:text-brand"
-    >
+    <button type="button" onClick={onClick} className={classes}>
       {children}
       <ArrowUpRight className="size-4" />
     </button>

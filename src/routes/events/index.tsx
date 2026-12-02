@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Bookmark, Search, SearchX, X } from "lucide-react";
@@ -22,6 +22,9 @@ const CATEGORY_OPTIONS: { value: CategoryFilter; label: string }[] = [
 ];
 
 export const Route = createFileRoute("/events/")({
+  validateSearch: (search: Record<string, unknown>): { q?: string | undefined } => ({
+    q: typeof search["q"] === "string" && search["q"].trim() ? search["q"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Discover Campus Events · CampusConnect" },
@@ -45,16 +48,28 @@ export const Route = createFileRoute("/events/")({
 });
 
 function DiscoverEventsPage() {
+  const { q } = Route.useSearch();
   const { data } = useSuspenseQuery(discoverEventsQuery);
   const { student, workspace } = data;
   const { events, savedIds, toggleSave } = useCampusState();
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(q ?? "");
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>("all");
+
+  useEffect(() => {
+    if (typeof q === "string") {
+      setSearchQuery(q);
+    }
+  }, [q]);
+
+  const upcomingEvents = useMemo(
+    () => events.filter((event) => !event.isPast && event.moderationStatus !== "flagged"),
+    [events],
+  );
 
   const filteredEvents = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return events.filter((event) => {
+    return upcomingEvents.filter((event) => {
       const matchesCategory =
         selectedCategory === "all" || event.categories.includes(selectedCategory);
       if (!matchesCategory) return false;
@@ -65,7 +80,7 @@ function DiscoverEventsPage() {
         event.location.toLowerCase().includes(query)
       );
     });
-  }, [events, searchQuery, selectedCategory]);
+  }, [upcomingEvents, searchQuery, selectedCategory]);
 
   const resetFilters = () => {
     setSearchQuery("");
@@ -111,7 +126,7 @@ function DiscoverEventsPage() {
             </label>
             <p className="text-sm text-muted-foreground">
               Showing <span className="font-semibold text-foreground">{filteredEvents.length}</span>{" "}
-              of {events.length} events
+              of {upcomingEvents.length} events
             </p>
           </div>
 

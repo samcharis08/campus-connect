@@ -1,12 +1,39 @@
 // Shared frontend types. Keep these aligned with the backend API contract once it exists.
 
 export type EventCategory = "technology" | "arts" | "wellbeing" | "sports" | "academic";
+export type WorkspaceMode = "student" | "organiser" | "admin";
+export type EventModerationStatus = "approved" | "pending" | "flagged";
+export type ThemeMode = "light" | "dark";
+
+export interface StudentProfileSettings {
+  fullName: string;
+  email: string;
+  department: string;
+  level: string;
+}
+
+export interface NotificationPreferences {
+  eventReminders: boolean;
+  ticketUpdates: boolean;
+  orgAnnouncements: boolean;
+}
+
+export interface CampusNotification {
+  id: string;
+  title: string;
+  description: string;
+  timeLabel: string;
+  type: "ticket" | "reminder" | "announcement";
+  to: "/tickets" | "/organizations" | "/events/$eventId";
+  eventId?: string;
+  read: boolean;
+}
 
 export interface Student {
   id: string;
   firstName: string;
   lastName: string;
-  role: "student";
+  role: WorkspaceMode;
   email?: string;
   matricNumber?: string;
 }
@@ -52,6 +79,8 @@ export interface CampusEvent {
   agenda?: EventAgendaItem[];
   isRegistered?: boolean;
   isSaved?: boolean;
+  isPast?: boolean;
+  moderationStatus?: EventModerationStatus;
 }
 
 export interface TicketPass {
@@ -64,12 +93,34 @@ export interface TicketPass {
   quantity: number;
   seatPreference: string;
   registeredAt: string;
+  status?: "confirmed" | "attended";
 }
 
 export interface Organization {
   id: string;
   name: string;
   activity: string;
+}
+
+export interface CampusOrganization extends Organization {
+  category: EventCategory;
+  categoryLabel: string;
+  description: string;
+  mission: string;
+  memberCount: number;
+  isJoined: boolean;
+  isVerified?: boolean;
+  officerName: string;
+  officerRole: string;
+  email: string;
+  meetingSchedule: string;
+  location: string;
+}
+
+export interface OrganizationsData {
+  student: Student;
+  workspace: Workspace;
+  organizations: CampusOrganization[];
 }
 
 export interface DashboardStats {
@@ -96,4 +147,38 @@ export interface DiscoverEventsData {
   student: Student;
   workspace: Workspace;
   events: CampusEvent[];
+}
+
+export interface AuthUser {
+  id: string;
+  fullName: string;
+  email: string;
+  department: string;
+  role: WorkspaceMode;
+}
+
+export interface AuthSession {
+  isAuthenticated: boolean;
+  user: AuthUser;
+  rememberMe: boolean;
+  signedInAt: string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+  rememberMe: boolean;
+}
+
+export interface SignupPayload {
+  fullName: string;
+  email: string;
+  department: string;
+  role: "student" | "organiser";
+  password: string;
+}
+
+export interface PasswordResetResult {
+  email: string;
+  message: string;
 }

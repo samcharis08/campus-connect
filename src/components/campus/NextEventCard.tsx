@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { formatTime } from "@/lib/format";
 import type { CampusEvent } from "@/types/campus";
@@ -23,7 +24,9 @@ export function NextEventCard({ event, whenLabel }: { event: CampusEvent; whenLa
             <p className="mt-1 truncate text-xs text-muted-foreground">{event.location}</p>
           </div>
         </div>
-        <Button size="lg" className="w-full sm:w-auto sm:min-w-32">View ticket</Button>
+        <Button asChild size="lg" className="w-full sm:w-auto sm:min-w-32">
+          <Link to="/tickets">View ticket</Link>
+        </Button>
       </div>
     </div>
   );
